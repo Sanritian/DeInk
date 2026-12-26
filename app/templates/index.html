@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#efe7d8" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <meta name="description" content="DeInk 去墨：上传写过的试卷，清除手写做题痕迹，挑选题目并打印干净的练习卷。" />
+    <title>DeInk · 去墨试卷清痕</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20261225-deink-v10" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-log-in" viewBox="0 0 24 24">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+        <path d="M10 17l5-5-5-5" />
+        <path d="M15 12H3" />
+      </symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="M16 17l5-5-5-5" />
+        <path d="M21 12H9" />
+      </symbol>
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3 11.5 12 4l9 7.5" />
+        <path d="M5 10.5V20h14v-9.5" />
+        <path d="M9.5 20v-6h5v6" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4" />
+        <path d="M7 9l5-5 5 5" />
+        <path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" />
+        <path d="M19 15l.8 2.8L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-1.2L19 15Z" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 6v5h-5" />
+        <path d="M4 18v-5h5" />
+        <path d="M18 9a7 7 0 0 0-11.8-2.5L4 9" />
+        <path d="M6 15a7 7 0 0 0 11.8 2.5L20 15" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v5l3 2" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
+        <path d="M14 3v6h6" />
+        <path d="M8 13h8" />
+        <path d="M8 17h5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M8 6h13" />
+        <path d="M8 12h13" />
+        <path d="M8 18h13" />
+        <path d="M3 6h.01" />
+        <path d="M3 12h.01" />
+        <path d="M3 18h.01" />
+      </symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24">
+        <path d="M6 3v15h15" />
+        <path d="M3 6h15v15" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12" />
+        <path d="M7 10l5 5 5-5" />
+        <path d="M5 21h14" />
+      </symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24">
+        <path d="M7 8V3h10v5" />
+        <path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
+        <path d="M7 14h10v7H7z" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5" />
+        <path d="m11 6-6 6 6 6" />
+      </symbol>
+      <symbol id="i-merge" viewBox="0 0 24 24">
+        <path d="M4 7h6a4 4 0 0 1 4 4v6" />
+        <path d="M4 17h6a4 4 0 0 0 4-4V7" />
+        <path d="M18 7h2" />
+        <path d="M18 17h2" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24">
+        <path d="M4 12a8 8 0 0 1 13.7-5.7L20 8" />
+        <path d="M20 4v4h-4" />
+        <path d="M20 12a8 8 0 0 1-13.7 5.7L4 16" />
+        <path d="M4 20v-4h4" />
+      </symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24">
+        <path d="M8.6 19.5 3.8 14.7a1.6 1.6 0 0 1 0-2.3l8.6-8.6a1.6 1.6 0 0 1 2.3 0l5.1 5.1a1.6 1.6 0 0 1 0 2.3l-8.3 8.3Z" />
+        <path d="m8.2 9.6 7 7" />
+        <path d="M8.6 19.5H20" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12" />
+        <path d="M18 6 6 18" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16" />
+        <path d="M9 7V4.5h6V7" />
+        <path d="M6.5 7l1 13h9l1-13" />
+        <path d="M10 11v5.5" />
+        <path d="M14 11v5.5" />
+      </symbol>
+    </svg>
+
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-seal" aria-hidden="true">墨</span>
+          <div class="brand-copy">
+            <h1>De<em>Ink</em></h1>
+            <span class="brand-sub">去墨 · 试卷清痕</span>
+          </div>
+        </div>
+        <div class="status-block">
+          <p id="status">请登录</p>
+          <div id="userBar" class="user-bar hidden">
+            <span id="currentUser"></span>
+            <button id="creditsBtn" type="button" class="topbar-link credits-trigger"><span id="creditsBadge">剩余 10 次</span></button>
+            <a id="adminLink" class="topbar-link hidden" href="/admin">后台</a>
+            <button id="homeBtn" type="button"><svg class="icon"><use href="#i-home"></use></svg><span>首页</span></button>
+            <button id="logoutBtn" type="button"><svg class="icon"><use href="#i-log-out"></use></svg><span>退出</span></button>
+          </div>
+        </div>
+      </header>
+
+      <section id="loginPanel" class="panel gate-panel">
+        <div class="gate-intro">
+          <span class="eyebrow">清痕工作台</span>
+          <h2>把写过的卷子，<br />还原成一张空白练习卷。</h2>
+          <p>登录后上传试卷照片或 PDF，去掉手写笔迹，只留下题目，再按题目挑着打印。</p>
+        </div>
+        <form id="setupForm" class="login-form hidden">
+          <p class="setup-note">首次部署：系统还没有任何账号。请在这里设置管理员用户名、手机号与密码，创建成功后该入口会自动关闭。</p>
+          <label class="field">
+            <span class="field-label">管理员用户名</span>
+            <input id="setupUsername" type="text" autocomplete="nickname" placeholder="例如：管理员" required />
+          </label>
+          <label class="field">
+            <span class="field-label">管理员手机号</span>
+            <input id="setupPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号，作为登录账号" required />
+          </label>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <input id="setupPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" minlength="6" required />
+          </label>
+          <label class="field">
+            <span class="field-label">确认密码</span>
+            <input id="setupConfirm" type="password" autocomplete="new-password" placeholder="再输入一次密码" minlength="6" required />
+          </label>
+          <button type="submit"><svg class="icon"><use href="#i-check"></use></svg><span>创建管理员</span></button>
+        </form>
+        <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+          <button id="loginTabBtn" type="button" class="auth-tab active" role="tab" aria-selected="true">登录</button>
+          <button id="registerTabBtn" type="button" class="auth-tab" role="tab" aria-selected="false">注册</button>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label class="field">
+            <span class="field-label">手机号</span>
+            <input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="请输入手机号" required />
+          </label>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+          </label>
+          <button type="submit"><svg class="icon"><use href="#i-log-in"></use></svg><span>登录</span></button>
+        </form>
+        <form id="registerForm" class="login-form hidden">
+          <label class="field">
+            <span class="field-label">用户名</span>
+            <input id="registerUsername" type="text" autocomplete="nickname" placeholder="用于显示的名字" required />
+          </label>
+          <label class="field">
+            <span class="field-label">手机号</span>
+            <input id="registerPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号" aria-label="手机号（作为登录账号）" required />
+          </label>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <input id="registerPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" minlength="6" required />
+          </label>
+          <label class="field">
+            <span class="field-label">确认密码</span>
+            <input id="registerConfirm" type="password" autocomplete="new-password" placeholder="再输入一次密码" minlength="6" required />
+          </label>
+          <button type="submit"><svg class="icon"><use href="#i-log-in"></use></svg><span id="registerSubmitLabel">注册并领取 10 次</span></button>
+        </form>
+        <div id="signupTip" class="tip-bar">新用户注册赠送 10 次清痕与识别（清痕、识别共用，按成功页数扣次，失败不扣）。</div>
+      </section>
+
+      <section id="uploadCard" class="panel upload-panel hidden">
+        <div class="upload-credit-strip">
+          <div class="upload-credit-copy">
+            <span class="upload-credit-label">可用次数</span>
+            <strong id="creditsHomeText" class="credits-home-text">—</strong>
+          </div>
+          <button id="openCreditsBtn" type="button" class="page-tool-btn"><svg class="icon"><use href="#i-download"></use></svg><span>购买 / 兑换次数</span></button>
+        </div>
+        <div id="uploadEngineHint" class="upload-engine-hint"></div>
+        <form id="uploadForm" class="upload">
+          <label class="upload-picker" for="fileInput">
+            <span class="upload-mark"><svg class="upload-icon"><use href="#i-upload"></use></svg></span>
+            <span class="upload-text">
+              <span class="upload-kicker">新任务</span>
+              <span class="upload-title">选择试卷文件</span>
+              <span id="fileSummary" class="upload-summary">图片或 PDF</span>
+            </span>
+            <span class="upload-tail" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          </label>
+          <input id="fileInput" class="file-input" type="file" name="files" accept=".pdf,.png,.jpg,.jpeg,.bmp,.webp" multiple required />
+          <button type="submit"><svg class="icon"><use href="#i-spark"></use></svg><span>清除痕迹</span></button>
+        </form>
+        <div id="uploadEstimate" class="upload-estimate" aria-live="polite">按成功页扣 1 次；失败退回，识别缓存复用不扣。</div>
+        <div id="uploadFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="continueCard" class="panel continue-card hidden">
+        <div class="continue-row">
+          <div class="continue-info">
+            <div class="continue-head">
+              <span class="continue-kicker">上次未完成</span>
+              <span id="continueStage" class="continue-stage">—</span>
+            </div>
+            <p id="continueSummary" class="continue-summary"></p>
+          </div>
+          <div class="continue-actions">
+            <button id="continueJobBtn" type="button" class="continue-btn"><svg class="icon"><use href="#i-arrow-right"></use></svg><span>继续</span></button>
+            <button id="discardJobBtn" type="button" class="continue-link">放弃</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="historyCard" class="panel history-card hidden">
+        <div class="panel-head">
+          <strong><svg class="section-icon"><use href="#i-clock"></use></svg><span>历史记录</span></strong>
+          <button id="refreshHistoryBtn" type="button"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyRetentionTip" class="tip-bar">历史记录保留 7 天，点击记录可以回到上次所在步骤继续处理。</div>
+      </section>
+
+      <section id="workspace" class="workspace hidden">
+        <nav class="steps" aria-label="处理步骤">
+          <button type="button" data-step="clean" class="active"><span>清痕</span><em class="step-tag" aria-hidden="true"></em></button>
+          <button type="button" data-step="select" disabled><span>选题</span><em class="step-tag" aria-hidden="true"></em></button>
+          <button type="button" data-step="adjust" disabled><span>调整</span><em class="step-tag" aria-hidden="true"></em></button>
+          <button type="button" data-step="preview" disabled><span>预览</span><em class="step-tag" aria-hidden="true"></em></button>
+          <button type="button" data-step="download" disabled><span>下载</span><em class="step-tag" aria-hidden="true"></em></button>
+        </nav>
+
+        <section id="cleanPanel" class="panel step-panel">
+          <div class="panel-head">
+            <strong><svg class="section-icon"><use href="#i-file"></use></svg><span>清痕结果</span></strong>
+            <span id="cleanCount">0 页</span>
+          </div>
+          <div class="action-bar">
+            <button id="fullExportBtn" type="button"><svg class="icon"><use href="#i-eye"></use></svg><span>整卷预览打印</span></button>
+            <button id="chooseQuestionsBtn" type="button"><svg class="icon"><use href="#i-check"></use></svg><span>按题选择</span></button>
+            <button id="compareOriginalBtn" type="button" aria-pressed="false">对照处理前</button>
+          </div>
+          <div id="cleanUsage" class="usage-line" aria-live="polite"></div>
+          <div id="cleanFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+          <div id="cleanPages" class="page-stack"></div>
+          <div id="cleanTip" class="tip-bar">不需要挑题：直接点「整卷预览打印」，不调用云 OCR 识别、不消耗识别额度。只打印部分题目时再点「按题选择」，识别前会提示调用页数。有残留笔迹可在每页标题处手动擦除。</div>
+        </section>
+
+        <section id="selectPanel" class="panel step-panel hidden">
+          <div class="panel-head">
+            <strong><svg class="section-icon"><use href="#i-check"></use></svg><span>选择题目</span></strong>
+            <span id="selectCount">0/0</span>
+          </div>
+          <div class="action-bar">
+            <button id="selectAll" type="button"><svg class="icon"><use href="#i-check"></use></svg><span>本页全选</span></button>
+            <button id="clearAll" type="button"><svg class="icon"><use href="#i-rotate"></use></svg><span>本页清空</span></button>
+            <button id="selectFullExportBtn" type="button"><svg class="icon"><use href="#i-eye"></use></svg><span>整卷预览</span></button>
+            <button id="nextAdjustBtn" type="button"><svg class="icon"><use href="#i-arrow-right"></use></svg><span>下一步</span></button>
+          </div>
+          <div id="selectUsage" class="usage-line" aria-live="polite"></div>
+          <div id="selectOverview" class="select-overview" aria-live="polite"></div>
+          <div id="selectFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+          <div class="select-tools">
+            <div id="selectPageTabs" class="page-tabs"></div>
+            <div class="question-edit-bar">
+              <button id="addQuestionBtn" type="button" class="page-tool-btn question-edit-btn" aria-pressed="false"><svg class="icon"><use href="#i-crop"></use></svg><span>框选新增</span></button>
+              <button id="mergeQuestionsBtn" type="button" class="page-tool-btn question-edit-btn" disabled><svg class="icon"><use href="#i-merge"></use></svg><span>合并所选</span></button>
+              <button id="deleteQuestionsBtn" type="button" class="page-tool-btn question-edit-btn" disabled><svg class="icon"><use href="#i-close"></use></svg><span>删除所选</span></button>
+            </div>
+            <div id="selectEditHint" class="selection-note">点击题号或图片上的题目框选择；可框选新增漏掉的题目；不想挑题时可直接整卷预览。</div>
+            <div id="questionChips" class="chips"></div>
+          </div>
+          <div id="selectPages" class="page-stack"></div>
+          <div class="tip-bar">绿色表示已选中；本页选完后点下一步，系统会自动合并连续题目范围。任意时刻都可点「整卷预览」直接打印整卷。</div>
+        </section>
+
+        <section id="adjustPanel" class="panel step-panel hidden">
+          <div class="panel-head">
+            <strong><svg class="section-icon"><use href="#i-crop"></use></svg><span>调整范围</span></strong>
+            <span id="activeLabel">未选择</span>
+          </div>
+          <div class="action-bar">
+            <button id="mergeBtn" type="button"><svg class="icon"><use href="#i-merge"></use></svg><span>合并本页</span></button>
+            <button id="resetBtn" type="button"><svg class="icon"><use href="#i-rotate"></use></svg><span>重置</span></button>
+            <button id="regionExportBtn" type="button"><svg class="icon"><use href="#i-eye"></use></svg><span>生成预览</span></button>
+          </div>
+          <div id="adjustFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+          <div id="adjustPageTabs" class="page-tabs"></div>
+          <div id="adjustPages" class="page-stack"></div>
+          <div class="tip-bar">拖动框体可移动范围，拖动边角圆点可调整大小；确认后生成预览。</div>
+        </section>
+
+        <section id="previewPanel" class="panel step-panel hidden">
+          <div class="panel-head">
+            <strong><svg class="section-icon"><use href="#i-eye"></use></svg><span>打印预览</span></strong>
+            <span>PDF</span>
+          </div>
+          <div class="action-bar">
+            <button id="backAdjustBtn" type="button"><svg class="icon"><use href="#i-arrow-left"></use></svg><span>返回调整</span></button>
+            <button id="goDownloadBtn" type="button"><svg class="icon"><use href="#i-arrow-right"></use></svg><span>下一步</span></button>
+          </div>
+          <div class="mobile-pdf-bar">
+            <a id="previewOpenPdfLink" class="download-btn secondary" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-eye"></use></svg><span>打开 PDF 预览</span></a>
+            <span id="previewFallbackHint" class="field-hint">手机浏览器若下方预览空白或无法滚动，请点这里在新窗口打开。</span>
+          </div>
+          <div id="previewFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+          <iframe id="pdfPreview" class="pdf-preview" title="PDF 预览"></iframe>
+          <div class="tip-bar">先检查页面顺序和裁剪范围，没问题再进入下载打印。</div>
+        </section>
+
+        <section id="downloadPanel" class="panel step-panel hidden">
+          <div class="panel-head">
+            <strong><svg class="section-icon"><use href="#i-download"></use></svg><span>下载打印</span></strong>
+            <span>PDF / PNG</span>
+          </div>
+          <div class="action-bar">
+            <button id="backPreviewBtn" type="button"><svg class="icon"><use href="#i-arrow-left"></use></svg><span>返回预览</span></button>
+            <a id="openPdfLink" class="download-btn secondary" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-printer"></use></svg><span>打开打印</span></a>
+            <a id="downloadLink" class="download-btn" href="#" download="deink.pdf"><svg class="icon"><use href="#i-download"></use></svg><span>下载 PDF</span></a>
+          </div>
+          <div class="action-bar download-direct-actions">
+            <button id="downloadModifySelectionBtn" type="button"><svg class="icon"><use href="#i-check"></use></svg><span>修改题目选择</span></button>
+            <button id="downloadRedetectBtn" type="button"><svg class="icon"><use href="#i-rotate"></use></svg><span>重新识别题目</span></button>
+          </div>
+          <div id="downloadFeedback" class="panel-feedback hidden" role="status" aria-live="polite"></div>
+          <div id="imageDownloadList" class="image-downloads hidden" aria-label="长图 PNG 下载"></div>
+          <div class="tip-bar">手机上建议先打开打印检查系统预览，再发送到打印机；也可下载每页长图 PNG，方便发到群里或存进相册。</div>
+        </section>
+      </section>
+    </main>
+
+    <div id="eraseOverlay" class="erase-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="eraseTitle">
+      <div class="erase-shell">
+        <div class="erase-head">
+          <strong id="eraseTitle"><svg class="section-icon"><use href="#i-eraser"></use></svg><span>手动擦除</span></strong>
+          <span id="erasePageLabel">第 1 页</span>
+          <button id="closeEraseBtn" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <div class="erase-tools">
+          <div class="erase-size-group" role="group" aria-label="笔刷大小">
+            <button type="button" class="erase-size-btn" data-size="30" aria-label="小笔刷" title="小笔刷" aria-pressed="false"><span class="erase-dot"></span></button>
+            <button type="button" class="erase-size-btn" data-size="52" aria-label="中笔刷" title="中笔刷" aria-pressed="true"><span class="erase-dot"></span></button>
+            <button type="button" class="erase-size-btn" data-size="84" aria-label="大笔刷" title="大笔刷" aria-pressed="false"><span class="erase-dot"></span></button>
+          </div>
+          <span class="erase-tools-spacer"></span>
+          <button id="eraseUndoBtn" type="button" class="erase-tool-btn">撤销</button>
+          <button id="eraseClearBtn" type="button" class="erase-tool-btn">清空</button>
+        </div>
+        <div class="erase-zoom-bar" aria-label="缩放与移动">
+          <div class="erase-zoom-group" role="group" aria-label="缩放试卷">
+            <button id="eraseZoomOutBtn" type="button" class="erase-zoom-btn" aria-label="缩小">−</button>
+            <button id="eraseZoomResetBtn" type="button" class="erase-zoom-label" title="点按复位到 100%" aria-label="复位缩放到 100%">100%</button>
+            <button id="eraseZoomInBtn" type="button" class="erase-zoom-btn" aria-label="放大">+</button>
+          </div>
+          <span class="erase-tools-spacer"></span>
+          <button id="erasePanBtn" type="button" class="erase-tool-btn erase-mode-btn" aria-pressed="false" title="拖动画面">移动</button>
+        </div>
+        <div class="erase-stage" id="eraseStage">
+          <canvas id="eraseCanvas" aria-label="擦除画布"></canvas>
+        </div>
+        <div class="erase-hint">涂抹残留笔迹后保存即可擦除；可用 −/+、双指或滚轮放大，放大后点「移动」拖到要擦的位置，再点一次回到涂抹。点百分比复位，涂错可撤销。</div>
+        <div class="erase-actions">
+          <button id="cancelEraseBtn" type="button" class="secondary">取消</button>
+          <button id="saveEraseBtn" type="button">保存擦除</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="creditsOverlay" class="credits-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="creditsModalTitle">
+      <div class="credits-card">
+        <div class="credits-card-head">
+          <h2 id="creditsModalTitle" class="credits-title">次数与购买</h2>
+          <button id="closeCreditsBtn" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <div class="credits-balance-row">
+          <span>当前剩余</span>
+          <strong id="creditsModalBalance">—</strong>
+        </div>
+        <p class="credits-note">清痕和识别共用次数，按成功页数每次扣 1 次；失败不扣，重复使用识别缓存不扣。管理员账号不限次数。</p>
+        <a id="fakaPurchaseLink" class="download-btn credits-buy-link hidden" href="#" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"></use></svg><span>前往发卡网购买卡密</span></a>
+        <p id="fakaPurchaseMissing" class="credits-note hidden">购买链接未配置，请联系管理员购买次数。</p>
+        <form id="redeemForm" class="redeem-form">
+          <label class="field">
+            <span class="field-label">卡密兑换</span>
+            <input id="redeemInput" type="text" autocomplete="off" placeholder="输入发卡网发放的卡密，如 DINK-XXXX-XXXX-XXXX" required />
+          </label>
+          <button type="submit" class="download-btn"><svg class="icon"><use href="#i-check"></use></svg><span>兑换次数</span></button>
+        </form>
+        <p id="creditsMessage" class="credits-message hidden" aria-live="polite"></p>
+        <div class="credits-logs-wrap">
+          <h3>最近次数记录</h3>
+          <div id="creditLogs" class="credits-logs"></div>
+        </div>
+        <div class="credits-card-actions">
+          <button id="creditsResumeBtn" type="button" class="download-btn hidden"><svg class="icon"><use href="#i-upload"></use></svg><span>继续上传原文件</span></button>
+          <button id="doneCreditsBtn" type="button" class="page-tool-btn">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirmOverlay" class="confirm-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <div class="confirm-card" role="document">
+        <div class="confirm-head">
+          <span class="confirm-seal" aria-hidden="true"><svg class="section-icon"><use id="confirmIcon" href="#i-check"></use></svg></span>
+          <h2 id="confirmTitle" class="confirm-title">确认操作</h2>
+        </div>
+        <div id="confirmMessage" class="confirm-message"></div>
+        <div class="confirm-actions">
+          <button id="confirmCancelBtn" type="button" class="download-btn secondary">取消</button>
+          <button id="confirmOkBtn" type="button" class="download-btn">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="busyOverlay" class="busy-overlay hidden" role="status" aria-live="polite">
+      <div class="busy-card">
+        <span class="busy-spinner"></span>
+        <span class="busy-copy">
+          <span id="busyText">处理中</span>
+          <small id="busySub">请保持页面打开</small>
+        </span>
+      </div>
+    </div>
+    <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+    <script src="/static/app.js?v=20261225-deink-v10"></script>
+  </body>
+</html>

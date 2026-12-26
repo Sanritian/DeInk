@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#efe7d8" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <meta name="robots" content="noindex" />
+    <title>后台管理 · DeInk</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20261225-deink-v10" />
+    <link rel="stylesheet" href="/static/admin.css?v=20261225-deink-admin18" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-log-out" viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="M16 17l5-5-5-5" />
+        <path d="M21 12H9" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 6v5h-5" />
+        <path d="M4 18v-5h5" />
+        <path d="M18 9a7 7 0 0 0-11.8-2.5L4 9" />
+        <path d="M6 15a7 7 0 0 0 11.8 2.5L20 15" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12" />
+        <path d="M18 6 6 18" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3 20a6 6 0 0 1 12 0" />
+        <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6" />
+        <path d="M17.5 14.2A6 6 0 0 1 21 20" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
+        <path d="M14 3v6h6" />
+        <path d="M8 13h8" />
+        <path d="M8 17h5" />
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="7.5" cy="16.5" r="3.5" />
+        <path d="M10.1 13.9 20 4" />
+        <path d="m16 8 3 3" />
+        <path d="m13.2 10.8 2.2 2.2" />
+      </symbol>
+      <symbol id="i-dashboard" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 20V4" />
+        <path d="M4 20h16" />
+        <path d="M8 16v-5" />
+        <path d="M12 16V8" />
+        <path d="M16 16v-3" />
+        <path d="M20 16V6" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="M4 6h10" />
+        <path d="M18 6h2" />
+        <circle cx="16" cy="6" r="2" />
+        <path d="M4 12h2" />
+        <path d="M10 12h10" />
+        <circle cx="8" cy="12" r="2" />
+        <path d="M4 18h10" />
+        <path d="M18 18h2" />
+        <circle cx="16" cy="18" r="2" />
+      </symbol>
+    </svg>
+
+    <main class="app admin-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-seal" aria-hidden="true">墨</span>
+          <div class="brand-copy">
+            <h1>De<em>Ink</em></h1>
+            <span class="brand-sub">去墨 · 后台管理</span>
+          </div>
+        </div>
+        <div class="status-block">
+          <p id="status" aria-live="polite">后台管理</p>
+          <div id="userBar" class="user-bar hidden">
+            <span id="currentUser"></span>
+            <a class="topbar-link" href="/">工作台</a>
+            <button id="logoutBtn" type="button"><svg class="icon"><use href="#i-log-out"></use></svg><span>退出</span></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 未登录 -->
+      <section id="gatePanel" class="panel gate-panel admin-gate hidden">
+        <div class="gate-intro">
+          <span class="eyebrow">后台管理</span>
+          <h2>请先登录管理员账号</h2>
+          <p>后台用于管理账号与查看全部清痕任务。请先在工作台登录管理员账号，再回到这里。</p>
+        </div>
+        <a class="primary-link" href="/">前往登录</a>
+      </section>
+
+      <!-- 已登录但非管理员 -->
+      <section id="deniedPanel" class="panel gate-panel admin-gate hidden">
+        <div class="gate-intro">
+          <span class="eyebrow">权限不足</span>
+          <h2>当前账号没有后台权限</h2>
+          <p>这个入口只对管理员开放。你可以回到工作台继续清痕、选题和打印试卷。</p>
+        </div>
+        <a class="primary-link" href="/">返回工作台</a>
+      </section>
+
+      <!-- 管理员视图 -->
+      <section id="adminApp" class="admin-app hidden">
+        <nav class="admin-nav" aria-label="后台导航">
+            <button type="button" class="admin-nav-btn is-active" data-admin-tab="overview" aria-current="page">
+              <svg class="icon" aria-hidden="true"><use href="#i-dashboard"></use></svg>
+              <span class="admin-nav-copy"><strong>概览</strong><small>运营数据与快捷入口</small></span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="accounts">
+              <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+              <span class="admin-nav-copy"><strong>用户与次数</strong><small>账号、余额与次数卡密</small></span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="jobs">
+              <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+              <span class="admin-nav-copy"><strong>全部任务</strong><small>所有清痕与切题记录</small></span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="usage">
+              <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+              <span class="admin-nav-copy"><strong>云 API 调用</strong><small>腾讯云 / 百度对账</small></span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="settings">
+              <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+              <span class="admin-nav-copy"><strong>系统设置</strong><small>业务规则、引擎与密钥</small></span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admin-tab="keys">
+              <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
+              <span class="admin-nav-copy"><strong>外部调用密钥</strong><small>服务端 / 脚本调用凭证</small></span>
+            </button>
+        </nav>
+
+        <div class="admin-main">
+          <div class="admin-view" data-admin-view="overview">
+            <div class="view-head">
+              <span class="eyebrow">运营总览</span>
+              <h2>后台管理</h2>
+              <p>用户、任务与云服务调用一眼掌握；常用操作可从下方快捷入口进入。</p>
+            </div>
+              <section class="stats-grid" aria-label="概览">
+                <article class="stat-card">
+                  <span class="stat-label">用户</span>
+                  <strong id="statUsers" class="stat-value">0</strong>
+                  <span id="statUsersSub" class="stat-sub">管理员 0 · 启用 0</span>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">任务</span>
+                  <strong id="statJobs" class="stat-value">0</strong>
+                  <span id="statJobsSub" class="stat-sub">已导出 0 · 今日 0</span>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">页面</span>
+                  <strong id="statPages" class="stat-value">0</strong>
+                  <span class="stat-sub">已清痕页数合计</span>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">题目</span>
+                  <strong id="statQuestions" class="stat-value">0</strong>
+                  <span class="stat-sub">识别题目合计</span>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">存储</span>
+                  <strong id="statStorage" class="stat-value">0 B</strong>
+                  <span class="stat-sub">任务文件占用</span>
+                </article>
+              </section>
+            <div class="quick-grid" aria-label="快捷入口">
+            <button type="button" class="quick-card" data-goto-tab="accounts">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"></use></svg></span>
+              <span class="quick-copy"><strong>用户与次数</strong><small>管理账号、次数余额与卡密</small></span>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="jobs">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-file"></use></svg></span>
+              <span class="quick-copy"><strong>全部任务</strong><small>查看所有用户的清痕记录</small></span>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="usage">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-chart"></use></svg></span>
+              <span class="quick-copy"><strong>云 API 调用</strong><small>核对腾讯云 / 百度调用次数</small></span>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="settings">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-settings"></use></svg></span>
+              <span class="quick-copy"><strong>系统设置</strong><small>注册赠送、引擎与云密钥</small></span>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="keys">
+              <span class="quick-icon" aria-hidden="true"><svg class="icon"><use href="#i-key"></use></svg></span>
+              <span class="quick-copy"><strong>外部调用密钥</strong><small>创建与管理脚本调用凭证</small></span>
+              <span class="quick-arrow" aria-hidden="true">→</span>
+            </button>
+            </div>
+            <div class="tip-bar admin-tip">停用的账号将无法登录；删除用户或任务不可恢复，操作前请先确认。</div>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="accounts">
+            <div class="view-head">
+              <span class="eyebrow">账号与计费</span>
+              <h2>用户与次数</h2>
+              <p>管理用户账号、次数余额与次数卡密；每张卡密只能兑换一次。</p>
+            </div>
+              <section class="panel admin-panel users-panel" aria-label="用户管理">
+                <div class="panel-head admin-head">
+                  <strong><svg class="section-icon"><use href="#i-users"></use></svg><span>用户管理</span></strong>
+                  <div class="panel-tools">
+                    <span id="userCount" class="count-chip">0 位</span>
+                    <button id="refreshUsersBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                    <button id="addUserBtn" type="button" class="add-btn"><svg class="icon"><use href="#i-plus"></use></svg><span>新增用户</span></button>
+                  </div>
+                </div>
+                <div id="userList" class="admin-list users-list"></div>
+              </section>
+              <section class="panel admin-panel codes-panel" aria-label="次数卡密">
+                <div class="panel-head admin-head">
+                  <strong><svg class="section-icon"><use href="#i-file"></use></svg><span>次数卡密</span></strong>
+                  <div class="panel-tools">
+                    <span id="codeCount" class="count-chip">0 张</span>
+                    <button id="refreshCodesBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                    <button id="exportCodesBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-file"></use></svg><span>导出 CSV</span></button>
+                    <button id="addCodeBtn" type="button" class="add-btn"><svg class="icon"><use href="#i-plus"></use></svg><span>生成卡密</span></button>
+                  </div>
+                </div>
+                <div id="codeList" class="admin-list codes-list"></div>
+                <div class="tip-bar key-tip">生成后把卡密复制或导出到发卡网商品库存；用户在工作台「购买 / 兑换次数」输入卡密即可兑换，每张卡密只能使用一次。</div>
+              </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="jobs">
+            <div class="view-head is-compact">
+              <span class="eyebrow">任务</span>
+              <p>查看所有用户提交的清痕与切题记录，可下载结果或删除任务。</p>
+            </div>
+              <section class="panel admin-panel jobs-panel" aria-label="全部任务">
+                <div class="panel-head admin-head">
+                  <strong><svg class="section-icon"><use href="#i-file"></use></svg><span>全部任务</span></strong>
+                  <div class="panel-tools">
+                    <span id="jobCount" class="count-chip">0 个</span>
+                    <button id="refreshJobsBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                  </div>
+                </div>
+                <div id="jobList" class="admin-list jobs-list"></div>
+              </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="usage">
+            <div class="view-head is-compact">
+              <span class="eyebrow">对账</span>
+              <p>按腾讯云 / 百度智能云与清痕 / 切题统计真实请求次数，用于与云厂商账单核对。</p>
+            </div>
+              <section class="panel admin-panel usage-panel" aria-label="云 API 调用">
+                <div class="panel-head admin-head">
+                  <strong><svg class="section-icon"><use href="#i-refresh"></use></svg><span>云 API 调用</span></strong>
+                  <div class="panel-tools">
+                    <span id="usageUpdatedHint" class="count-chip">尚无调用记录</span>
+                    <button id="refreshUsageBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                  </div>
+                </div>
+                <div id="usageCards" class="usage-cards"></div>
+                <div class="usage-table-wrap">
+                  <table class="usage-table" aria-label="每日调用次数">
+                    <thead>
+                      <tr>
+                        <th scope="col">日期</th>
+                        <th scope="col">腾讯清痕</th>
+                        <th scope="col">腾讯切题</th>
+                        <th scope="col">百度清痕</th>
+                        <th scope="col">百度切题</th>
+                        <th scope="col">失败</th>
+                      </tr>
+                    </thead>
+                    <tbody id="usageDailyBody"></tbody>
+                  </table>
+                </div>
+                <details class="usage-records">
+                  <summary>最近调用明细</summary>
+                  <div id="usageRecords" class="usage-record-list"></div>
+                </details>
+                <div class="tip-bar key-tip">每次实际发起清痕 / 切题请求都会按平台与接口计数（失败也记录；缓存复用与手动擦除不调用云 API，不计入），用于与腾讯云 / 百度智能云账单核对；记录保存在服务器 data/api_usage.json。</div>
+              </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="settings">
+            <div class="view-head is-compact">
+              <span class="eyebrow">配置</span>
+              <p>业务规则、清痕 / 切题引擎与云服务密钥；保存后立即生效，<code>.env</code> 作为默认值。</p>
+            </div>
+            <section class="panel admin-panel settings-panel" aria-label="系统设置">
+              <div class="panel-head admin-head">
+                <strong><svg class="section-icon"><use href="#i-settings"></use></svg><span>系统设置</span></strong>
+                <div class="panel-tools">
+                  <span id="settingsSavedHint" class="count-chip">保存后立即生效</span>
+                </div>
+              </div>
+              <form id="settingsForm" class="settings-form">
+                <section class="settings-block">
+                  <div class="settings-block-head">
+                    <strong>基础设置</strong>
+                    <span class="field-hint">注册赠送与购买入口，保存后立即生效。</span>
+                  </div>
+                  <div class="settings-grid">
+                    <label class="field">
+                      <span class="field-label">新用户注册赠送次数</span>
+                      <input id="settingSignupCredits" type="number" min="0" max="1000000" step="1" inputmode="numeric" required />
+                      <span id="settingSignupHint" class="field-hint">仅影响之后注册的新用户，已有用户次数不变。</span>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">发卡网购买链接</span>
+                      <input id="settingFakaUrl" type="url" maxlength="500" placeholder="https://你的发卡网商品链接" />
+                      <span class="field-hint">填写后用户端「购买 / 兑换次数」会显示购买按钮；留空则提示联系管理员。</span>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-block">
+                  <div class="settings-block-head">
+                    <strong>引擎选择</strong>
+                  </div>
+                  <div class="settings-grid">
+                    <label class="field">
+                      <span class="field-label">清痕引擎（去手写）</span>
+                      <select id="settingCleanProvider">
+                        <option value="tencent">腾讯云 · 手写文字擦除</option>
+                        <option value="baidu">百度智能云 · 文档去手写 V2</option>
+                      </select>
+                      <span id="settingCleanProviderHint" class="field-hint">环境变量默认值：腾讯云。</span>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">切题引擎（题目识别）</span>
+                      <select id="settingQuestionProvider">
+                        <option value="tencent">腾讯云 · 题目切分</option>
+                        <option value="baidu">百度智能云 · 试卷切题识别</option>
+                      </select>
+                      <span id="settingQuestionProviderHint" class="field-hint">环境变量默认值：腾讯云。</span>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-block">
+                  <div class="settings-block-head">
+                    <strong>腾讯云 OCR</strong>
+                    <span id="settingTencentStatus" class="field-hint">未配置</span>
+                  </div>
+                  <div class="settings-grid">
+                    <label class="field">
+                      <span class="field-label">腾讯云 SecretId</span>
+                      <input id="settingTencentId" type="text" autocomplete="off" maxlength="256" spellcheck="false" placeholder="AKID..." />
+                      <span id="settingTencentIdHint" class="field-hint">已配置时留空表示保持不变；保存后立即用于清痕与识别。</span>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">腾讯云 SecretKey</span>
+                      <input id="settingTencentKey" type="password" autocomplete="new-password" maxlength="256" spellcheck="false" placeholder="SecretKey" />
+                      <span id="settingTencentKeyHint" class="field-hint">保存在服务器 data/app_settings.json，不会回显完整密钥。</span>
+                    </label>
+                  </div>
+                  <label class="check-line">
+                    <input id="settingTencentClear" type="checkbox" />
+                    <span>清除后台保存的腾讯云密钥（回退到 .env）</span>
+                  </label>
+                  <div class="settings-subgroup">
+                    <div class="settings-subgroup-head">
+                      <strong class="settings-group-title">清痕参数</strong>
+                      <span class="field-hint">EraseHandwrittenImageOCR 可选参数，保存后对新的清痕任务生效。</span>
+                    </div>
+                    <div class="check-grid">
+                      <label class="check-line">
+                        <input id="settingTcEraseCrop" type="checkbox" />
+                        <span>切边（Crop）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcEraseDeskew" type="checkbox" />
+                        <span>弯曲矫正（Deskew）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcEraseSharpen" type="checkbox" />
+                        <span>增强锐化（Sharpen）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcEraseColor" type="checkbox" />
+                        <span>返回彩色图像（关闭则返回黑白图）</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="settings-subgroup">
+                    <div class="settings-subgroup-head">
+                      <strong class="settings-group-title">切题参数</strong>
+                      <span class="field-hint">QuestionSplitOCR 可选参数，保存后对新的识别任务生效。</span>
+                    </div>
+                    <div class="check-grid">
+                      <label class="check-line">
+                        <input id="settingTcQImageCrop" type="checkbox" />
+                        <span>切边增强与弯曲矫正（EnableImageCrop）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcQOnlyBorder" type="checkbox" />
+                        <span>仅返回检测框（EnableOnlyDetectBorder）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcQNewModel" type="checkbox" />
+                        <span>使用混元多模态新模型（UseNewModel）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingTcQCrossColumn" type="checkbox" />
+                        <span>单题跨栏检测（AllowCrossColumn，耗时约 +10s）</span>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-block">
+                  <div class="settings-block-head">
+                    <strong>百度智能云 OCR</strong>
+                    <span id="settingBaiduStatus" class="field-hint">未配置</span>
+                  </div>
+                  <div class="settings-grid">
+                    <label class="field">
+                      <span class="field-label">百度 API Key</span>
+                      <input id="settingBaiduKey" type="text" autocomplete="off" maxlength="256" spellcheck="false" placeholder="API Key" />
+                      <span id="settingBaiduKeyHint" class="field-hint">已配置时留空表示保持不变；保存后立即用于百度清痕与切题。</span>
+                    </label>
+                    <label class="field">
+                      <span class="field-label">百度 Secret Key</span>
+                      <input id="settingBaiduSecret" type="password" autocomplete="new-password" maxlength="256" spellcheck="false" placeholder="Secret Key" />
+                      <span id="settingBaiduSecretHint" class="field-hint">保存在服务器 data/app_settings.json，不会回显完整密钥。</span>
+                    </label>
+                  </div>
+                  <label class="check-line">
+                    <input id="settingBaiduClear" type="checkbox" />
+                    <span>清除后台保存的百度密钥（回退到 .env）</span>
+                  </label>
+                  <div class="settings-subgroup">
+                    <div class="settings-subgroup-head">
+                      <strong class="settings-group-title">清痕参数（去手写 V2）</strong>
+                      <span class="field-hint">remove_handwriting_v2 可选参数，保存后对新的清痕任务生效。</span>
+                    </div>
+                    <div class="check-grid">
+                      <label class="check-line">
+                        <input id="settingBaiduDetect" type="checkbox" />
+                        <span>去除文档边缘背景（enable_detect）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingBaiduOri" type="checkbox" />
+                        <span>自动方向转正（enable_ori）</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="settings-subgroup">
+                    <div class="settings-subgroup-head">
+                      <strong class="settings-group-title">切题参数（paper_cut_edu）</strong>
+                      <span class="field-hint">paper_cut_edu 可选参数，保存后对新的识别任务生效。</span>
+                    </div>
+                    <div class="check-grid">
+                      <label class="check-line">
+                        <input id="settingBaiduQDetectDirection" type="checkbox" />
+                        <span>检测图像朝向（detect_direction）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingBaiduQEnhance" type="checkbox" />
+                        <span>图像矫正与增强（enhance）</span>
+                      </label>
+                      <label class="check-line">
+                        <input id="settingBaiduQSpliceText" type="checkbox" />
+                        <span>拼接题目文本（splice_text，便于识别题号）</span>
+                      </label>
+                      <label class="field check-grid-wide">
+                        <span class="field-label">文字类型（words_type）</span>
+                        <select id="settingBaiduQWordsType">
+                          <option value="handprint_mix">手写印刷混排（handprint_mix）</option>
+                          <option value="handwring_only">纯手写（handwring_only）</option>
+                        </select>
+                        <span class="field-hint">纯手写场景（全手写作业）可选 handwring_only。</span>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+                <div class="settings-save-bar">
+                  <p id="settingsError" class="form-error hidden"></p>
+                  <span class="field-hint">保存到 data/app_settings.json 并立即生效；.env 中的同名配置作为默认值。</span>
+                  <button id="submitSettingsBtn" type="submit" class="add-btn">保存设置</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div class="admin-view hidden" data-admin-view="keys">
+            <div class="view-head is-compact">
+              <span class="eyebrow">开发接入</span>
+              <p>供服务端或脚本调用，请求头带 <code>Authorization: Bearer dink_…</code>；完整密钥只在创建时显示一次，可按天限制调用次数。</p>
+            </div>
+              <section class="panel admin-panel keys-panel" aria-label="外部调用密钥">
+                <div class="panel-head admin-head">
+                  <strong><svg class="section-icon"><use href="#i-key"></use></svg><span>外部调用密钥</span></strong>
+                  <div class="panel-tools">
+                    <span id="keyCount" class="count-chip">0 个</span>
+                    <button id="refreshKeysBtn" type="button" class="ghost-btn"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                    <button id="addKeyBtn" type="button" class="add-btn"><svg class="icon"><use href="#i-plus"></use></svg><span>新增密钥</span></button>
+                  </div>
+                </div>
+                <div id="keyList" class="admin-list keys-list"></div>
+                <div class="tip-bar key-tip">密钥只用于服务端或脚本调用，请求头带 <code>Authorization: Bearer dink_…</code>；创建时只显示一次完整密钥，请当场保存。每日限额按自然日计数，超出后接口返回 429，次日自动重置；设为 0 表示不限。</div>
+              </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 新增 / 编辑用户 -->
+    <div id="userModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <form id="userForm" class="modal-card">
+        <div class="modal-head">
+          <h2 id="userModalTitle" class="modal-title">新增用户</h2>
+          <button id="closeUserModal" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <label class="field">
+          <span class="field-label">用户名</span>
+          <input id="newUsername" type="text" name="username" autocomplete="off" placeholder="用于显示的名字" required />
+        </label>
+        <label class="field">
+          <span class="field-label">手机号</span>
+          <input id="newPhone" type="tel" name="phone" inputmode="numeric" autocomplete="off" placeholder="11 位手机号，作为登录账号" required />
+        </label>
+        <label class="field">
+          <span class="field-label">初始密码</span>
+          <input id="newPassword" type="text" name="password" autocomplete="new-password" placeholder="至少 6 位" required />
+        </label>
+        <label class="field">
+          <span class="field-label">角色</span>
+          <select id="newRole" name="role">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+        </label>
+        <p id="modalError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelUserModal" type="button" class="modal-btn ghost">取消</button>
+          <button id="submitUserBtn" type="submit" class="modal-btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 重置密码 -->
+    <div id="resetModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <form id="resetForm" class="modal-card">
+        <div class="modal-head">
+          <h2 id="resetModalTitle" class="modal-title">重置密码</h2>
+          <button id="closeResetModal" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <p id="resetTarget" class="modal-target"></p>
+        <label class="field">
+          <span class="field-label">新密码</span>
+          <div class="field-row">
+            <input id="resetPassword" type="text" name="new-password" autocomplete="new-password" placeholder="至少 6 位" required />
+            <button id="generatePasswordBtn" type="button" class="modal-btn ghost field-btn">随机生成</button>
+          </div>
+        </label>
+        <p id="resetError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelResetModal" type="button" class="modal-btn ghost">取消</button>
+          <button id="submitResetBtn" type="submit" class="modal-btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 修改用户次数 -->
+    <div id="creditsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="creditsModalTitle">
+      <form id="creditsForm" class="modal-card">
+        <div class="modal-head">
+          <h2 id="creditsModalTitle" class="modal-title">修改用户次数</h2>
+          <button id="closeCreditsModal" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <p id="creditsTarget" class="modal-target"></p>
+        <label class="field">
+          <span class="field-label">调整方式</span>
+          <select id="creditsMode" name="mode">
+            <option value="set">设为指定次数</option>
+            <option value="add">增加次数</option>
+            <option value="subtract">扣除次数</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">次数</span>
+          <input id="creditsAmount" type="number" name="amount" min="0" step="1" inputmode="numeric" required />
+        </label>
+        <label class="field">
+          <span class="field-label">备注（可选）</span>
+          <input id="creditsReason" type="text" name="reason" maxlength="200" autocomplete="off" placeholder="例如：活动赠送 / 手动充值" />
+        </label>
+        <p id="creditsError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelCreditsModal" type="button" class="modal-btn ghost">取消</button>
+          <button id="submitCreditsBtn" type="submit" class="modal-btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 生成卡密 -->
+    <div id="codeModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+      <form id="codeForm" class="modal-card">
+        <div class="modal-head">
+          <h2 id="codeModalTitle" class="modal-title">批量生成次数卡密</h2>
+          <button id="closeCodeModal" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <label class="field">
+          <span class="field-label">生成数量</span>
+          <input id="codeCountInput" type="number" min="1" max="200" step="1" value="10" required />
+        </label>
+        <label class="field">
+          <span class="field-label">每张卡密兑换次数</span>
+          <input id="codeCreditsInput" type="number" min="1" max="100000" step="1" value="10" required />
+        </label>
+        <label class="field">
+          <span class="field-label">卡密前缀</span>
+          <input id="codePrefixInput" type="text" maxlength="8" value="DINK" placeholder="DINK" />
+        </label>
+        <p id="codeError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelCodeModal" type="button" class="modal-btn ghost">取消</button>
+          <button id="submitCodeBtn" type="submit" class="modal-btn primary">生成</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 卡密生成结果 -->
+    <div id="codesResultModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="codesResultTitle">
+      <div class="modal-card secret-card">
+        <div class="modal-head">
+          <h2 id="codesResultTitle" class="modal-title">卡密已生成</h2>
+        </div>
+        <p id="codesResultNote" class="secret-note"></p>
+        <textarea id="codesResultText" class="codes-result-text" readonly rows="9"></textarea>
+        <div class="modal-actions">
+          <button id="copyCodesBtn" type="button" class="modal-btn ghost">复制全部</button>
+          <button id="closeCodesResultBtn" type="button" class="modal-btn primary">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新增外部调用密钥 -->
+    <div id="keyModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+      <form id="keyForm" class="modal-card">
+        <div class="modal-head">
+          <h2 id="keyModalTitle" class="modal-title">新增外部调用密钥</h2>
+          <button id="closeKeyModal" type="button" class="modal-close" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <label class="field">
+          <span class="field-label">密钥名称</span>
+          <input id="keyName" type="text" name="key-name" autocomplete="off" placeholder="例如：自动批改脚本" required />
+        </label>
+        <label class="field key-create-field">
+          <span class="field-label">所属用户</span>
+          <select id="keyOwner" name="owner_phone" required>
+            <option value="">请选择所属用户</option>
+          </select>
+        </label>
+        <label class="field key-create-field">
+          <span class="field-label">调用范围</span>
+          <select id="keyScope" name="scope">
+            <option value="jobs">仅任务（上传/清痕/选题/导出）</option>
+            <option value="admin">全部接口（含后台管理）</option>
+          </select>
+        </label>
+        <label class="field key-create-field">
+          <span class="field-label">有效期</span>
+          <select id="keyExpires" name="expires">
+            <option value="">永不过期</option>
+            <option value="7">7 天</option>
+            <option value="30">30 天</option>
+            <option value="90">90 天</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">每日调用上限</span>
+          <input id="keyDailyLimit" type="number" name="daily-limit" inputmode="numeric" min="0" step="1" autocomplete="off" placeholder="0 表示不限次数" />
+        </label>
+        <p id="keyError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelKeyModal" type="button" class="modal-btn ghost">取消</button>
+          <button id="submitKeyBtn" type="submit" class="modal-btn primary">生成密钥</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 密钥生成结果（只显示一次） -->
+    <div id="secretModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="secretModalTitle">
+      <div class="modal-card secret-card">
+        <div class="modal-head">
+          <h2 id="secretModalTitle" class="modal-title">密钥已生成</h2>
+        </div>
+        <p class="secret-note">完整密钥只显示这一次，关闭后无法再次查看，请立即复制保存。</p>
+        <code id="secretValue" class="secret-value"></code>
+        <div class="modal-actions">
+          <button id="copySecretBtn" type="button" class="modal-btn ghost">复制</button>
+          <button id="closeSecretModal" type="button" class="modal-btn primary">我已保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 确认 -->
+    <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-card confirm-card">
+        <div class="modal-head">
+          <h2 id="confirmTitle" class="modal-title">确认操作</h2>
+        </div>
+        <p id="confirmText" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button id="confirmCancel" type="button" class="modal-btn ghost">取消</button>
+          <button id="confirmOk" type="button" class="modal-btn primary">确认删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/admin.js?v=20261225-deink-admin18"></script>
+  </body>
+</html>
